@@ -1,0 +1,179 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Stylist | StylrAI</title>
+
+    <link rel="stylesheet" href="{% static 'css/stylist.css' %}">
+</head>
+
+<body>
+
+<header class="stylist-navbar">
+
+    <a href="{% url 'catalog:product_list' %}" class="logo">
+        STYLR<span>AI.</span>
+    </a>
+
+    <nav>
+        <a href="{% url 'catalog:product_list' %}">Shop Collection</a>
+        <a href="{% url 'catalog:product_list' %}">Back to Store</a>
+    </nav>
+
+</header>
+
+
+<main class="stylist-container">
+
+    <section class="stylist-sidebar">
+
+        <p class="eyebrow">YOUR PERSONAL FASHION ASSISTANT</p>
+
+        <h1>
+            Style begins<br>
+            with <span>you.</span>
+        </h1>
+
+        <p class="sidebar-description">
+            Discover your style with personalised fashion advice
+            powered by AI.
+        </p>
+
+        <div class="sidebar-divider"></div>
+
+        <p class="sidebar-label">WHAT I CAN HELP WITH</p>
+
+        <ul class="stylist-features">
+            <li>Outfit suggestions</li>
+            <li>Colour combinations</li>
+            <li>Occasion styling</li>
+            <li>Fashion advice</li>
+            <li>Finding products</li>
+        </ul>
+
+        <div class="sidebar-note">
+            <span class="online-dot"></span>
+            Your AI stylist is ready
+        </div>
+
+    </section>
+
+
+    <section class="chat-section">
+
+        <div class="chat-header">
+
+            <div class="stylist-avatar">S</div>
+
+            <div>
+                <h2>StylrAI Stylist</h2>
+                <p><span class="online-dot"></span> Online assistant</p>
+            </div>
+
+            <button type="button" id="clearChat" class="clear-chat">
+                New chat
+            </button>
+
+        </div>
+
+
+        <div class="chat-messages" id="chatMessages">
+
+            <div class="message assistant-message">
+
+                <div class="message-avatar">S</div>
+
+                <div class="message-content">
+
+                    <p class="message-sender">STYLRAI STYLIST</p>
+
+                    <div class="message-bubble">
+                        Hello! Welcome to StylrAI.
+
+                        I'm your personal fashion stylist. I can help
+                        you discover outfits, explore colour combinations
+                        and find products from our collection.
+
+                        What would you like to style today?
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="suggestion-area">
+
+            <p>TRY ASKING</p>
+
+            <div class="suggestion-buttons">
+
+                <button type="button" class="suggestion-button">
+                    College outfit ideas
+                </button>
+
+                <button type="button" class="suggestion-button">
+                    Casual outfits for men
+                </button>
+
+                <button type="button" class="suggestion-button">
+                    Black shoes
+                </button>
+
+                <button type="button" class="suggestion-button">
+                    Wedding outfit ideas
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <form id="chatForm" class="chat-input-area">
+
+            {% csrf_token %}
+
+            <textarea
+                id="messageInput"
+                placeholder="Ask your personal stylist anything..."
+                rows="1"
+                maxlength="1000"
+                required
+            ></textarea>
+
+            <button type="submit" id="sendButton">
+                Send
+            </button>
+
+        </form>
+
+        <p class="chat-disclaimer">
+            AI-generated fashion advice. Product information is
+            retrieved from the StylrAI catalogue.
+        </p>
+
+    </section>
+
+</main>
+
+
+<script>
+    const STYLIST_API_URL = "{% url 'catalog:stylist_chat_api' %}";
+</script>
+
+<!-- Markdown parser -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<!-- HTML security -->
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+<script src="{% static 'js/stylist.js' %}"></script>
+
+</body>
+</html>

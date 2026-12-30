@@ -1,0 +1,186 @@
+﻿{% load static %}
+{% get_media_prefix as MEDIA_PREFIX %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StylrAI | Fashion Store</title>
+    <link rel="stylesheet" href="{% static 'css/store.css' %}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="{% url 'catalog:product_list' %}" class="logo">STYLR<span>AI.</span></a>
+
+    <form method="GET" action="{% url 'catalog:product_list' %}" class="search-form">
+        <input type="search" name="q" value="{{ query }}" placeholder="Search fashion, brands and styles...">
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="nav-links">
+        <a href="{% url 'catalog:product_list' %}">Shop</a>
+        <a href="/admin/">Admin</a>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <p class="eyebrow">YOUR STYLE. YOUR IDENTITY.</p>
+        <h1>Discover Your<br><span>Own Style.</span></h1>
+        <p>Explore fashion that speaks for you.</p>
+        <a href="#catalogue" class="hero-button">Explore Collection</a>
+    </div>
+</section>
+
+<main class="catalogue" id="catalogue">
+
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">THE COLLECTION</p>
+            <h2>Explore Products</h2>
+            <p class="result-count">{{ page_obj.paginator.count }} products found</p>
+        </div>
+    </div>
+
+    <div class="store-layout">
+
+        <aside class="filters">
+            <div class="filter-heading">
+                <h3>Filters</h3>
+                <a href="{% url 'catalog:product_list' %}">Clear all</a>
+            </div>
+
+            <form method="GET" action="{% url 'catalog:product_list' %}">
+
+                <input type="hidden" name="q" value="{{ query }}">
+
+                <div class="filter-group">
+                    <label for="category">Category</label>
+                    <select name="category" id="category">
+                        <option value="">All categories</option>
+                        {% for item in categories %}
+                        <option value="{{ item }}" {% if selected_category == item %}selected{% endif %}>
+                            {{ item }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="gender">Gender</label>
+                    <select name="gender" id="gender">
+                        <option value="">All</option>
+                        {% for item in genders %}
+                        <option value="{{ item }}" {% if selected_gender == item %}selected{% endif %}>
+                            {{ item }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="color">Colour</label>
+                    <select name="color" id="color">
+                        <option value="">All colours</option>
+                        {% for item in colors %}
+                        <option value="{{ item }}" {% if selected_color == item %}selected{% endif %}>
+                            {{ item }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Price range (₹)</label>
+                    <div class="price-inputs">
+                        <input type="number" name="min_price" min="0" placeholder="Min" value="{{ min_price }}">
+                        <input type="number" name="max_price" min="0" placeholder="Max" value="{{ max_price }}">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label for="sort">Sort products</label>
+                    <select name="sort" id="sort">
+                        <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>Latest</option>
+                        <option value="price_low" {% if selected_sort == "price_low" %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_high" {% if selected_sort == "price_high" %}selected{% endif %}>Price: High to Low</option>
+                        <option value="name" {% if selected_sort == "name" %}selected{% endif %}>Name: A to Z</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="apply-button">Apply Filters</button>
+
+            </form>
+        </aside>
+
+        <section class="products-section">
+
+            <div class="products-grid">
+
+                {% for product in products %}
+                <article class="product-card">
+
+                    <a href="{% url 'catalog:product_detail' product.product_id %}" class="product-image">
+                        <img
+                            src="{{ MEDIA_PREFIX }}{{ product.image_path }}"
+                            alt="{{ product.product_name }}"
+                            loading="lazy"
+                        >
+                    </a>
+
+                    <div class="product-info">
+                        <p class="product-category">{{ product.article_type }}</p>
+
+                        <a href="{% url 'catalog:product_detail' product.product_id %}" class="product-name">
+                            {{ product.product_name }}
+                        </a>
+
+                        <p class="product-price">₹{{ product.price|floatformat:0 }}</p>
+
+                        <span class="available-label">Available</span>
+                    </div>
+
+                </article>
+                {% empty %}
+                <div class="empty-state">
+                    <h3>No products found</h3>
+                    <p>Try changing your search or filters.</p>
+                    <a href="{% url 'catalog:product_list' %}">View all products</a>
+                </div>
+                {% endfor %}
+
+            </div>
+
+            {% if page_obj.has_other_pages %}
+            <nav class="pagination">
+
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&category={{ selected_category|urlencode }}&gender={{ selected_gender|urlencode }}&color={{ selected_color|urlencode }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ selected_sort }}">
+                    Previous
+                </a>
+                {% endif %}
+
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&category={{ selected_category|urlencode }}&gender={{ selected_gender|urlencode }}&color={{ selected_color|urlencode }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ selected_sort }}">
+                    Next
+                </a>
+                {% endif %}
+
+            </nav>
+            {% endif %}
+
+        </section>
+    </div>
+</main>
+
+<footer class="footer">
+    <a href="{% url 'catalog:product_list' %}" class="logo">STYLR<span>AI.</span></a>
+    <p>Fashion meets technology.</p>
+    <p>© 2026 StylrAI. Demo fashion store.</p>
+</footer>
+
+</body>
+</html>

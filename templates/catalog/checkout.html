@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | StylrAI</title>
+    <link rel="stylesheet" href="{% static 'css/store.css' %}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="{% url 'catalog:product_list' %}" class="logo">
+        STYLR<span>AI.</span>
+    </a>
+    <a href="{% url 'catalog:cart_detail' %}">Back to Cart</a>
+</header>
+
+<main class="cart-container">
+    <h1>Checkout</h1>
+
+    <div class="cart-layout">
+        <section class="cart-summary">
+            <h2>Delivery Address</h2>
+
+            {% if error %}
+                <p class="checkout-error">{{ error }}</p>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <label for="address">Enter your complete delivery address</label>
+
+                <textarea
+                    id="address"
+                    name="address"
+                    rows="5"
+                    required
+                    placeholder="House number, street, area, city, state and PIN code..."
+                ></textarea>
+
+                <h3>Payment Method</h3>
+                <p>Cash on Delivery (COD)</p>
+
+                <button type="submit" class="checkout-button">
+                    Place COD Order
+                </button>
+            </form>
+        </section>
+
+        <aside class="cart-summary">
+            <h2>Order Summary</h2>
+
+            {% for item in cart_items %}
+                <p>
+                    {{ item.product.product_name }} × {{ item.quantity }}
+                    <strong>₹{{ item.item_total }}</strong>
+                </p>
+            {% endfor %}
+
+            <hr>
+            <p>Total: <strong>₹{{ total }}</strong></p>
+            <p>Payment: Cash on Delivery</p>
+        </aside>
+    </div>
+</main>
+
+</body>
+</html>

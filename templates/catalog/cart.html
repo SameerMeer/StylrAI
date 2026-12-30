@@ -1,0 +1,75 @@
+﻿{% load static %}
+{% get_media_prefix as MEDIA_PREFIX %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart | StylrAI</title>
+    <link rel="stylesheet" href="{% static 'css/store.css' %}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="{% url 'catalog:product_list' %}" class="logo">STYLR<span>AI.</span></a>
+    <div class="nav-links">
+<a href="{% url 'catalog:checkout' %}" class="checkout-button">
+    Proceed to Checkout
+</a>    </div>
+</header>
+
+<main class="cart-container">
+    <h1>Your Shopping Cart</h1>
+
+    {% if cart_items %}
+        <div class="cart-layout">
+            <section class="cart-items">
+                {% for item in cart_items %}
+                <div class="cart-item">
+                    <img src="{{ MEDIA_PREFIX }}{{ item.product.image_path }}"
+                         alt="{{ item.product.product_name }}">
+
+                    <div class="cart-item-info">
+                        <h3>{{ item.product.product_name }}</h3>
+                        <p>₹{{ item.product.price }}</p>
+
+                        <form method="POST"
+                              action="{% url 'catalog:update_cart' item.product.product_id %}">
+                            {% csrf_token %}
+                            <label>Quantity:</label>
+                            <input type="number" name="quantity"
+                                   value="{{ item.quantity }}" min="1" max="99">
+                            <button type="submit">Update</button>
+                        </form>
+
+                        <form method="POST"
+                              action="{% url 'catalog:remove_from_cart' item.product.product_id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="remove-button">Remove</button>
+                        </form>
+                    </div>
+
+                    <strong>₹{{ item.item_total }}</strong>
+                </div>
+                {% endfor %}
+            </section>
+
+            <aside class="cart-summary">
+                <h2>Order Summary</h2>
+                <p>Subtotal: <strong>₹{{ total }}</strong></p>
+                <p>Total: <strong>₹{{ total }}</strong></p>
+                <p class="cart-note">Demo storefront — checkout will be added later.</p>
+                <a href="{% url 'catalog:product_list' %}">Continue Shopping</a>
+            </aside>
+        </div>
+    {% else %}
+        <div class="empty-cart">
+            <h2>Your cart is empty</h2>
+            <p>Discover something that matches your style.</p>
+            <a href="{% url 'catalog:product_list' %}">Explore Collection</a>
+        </div>
+    {% endif %}
+</main>
+
+</body>
+</html>

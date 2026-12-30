@@ -1,0 +1,97 @@
+﻿{% load static %}
+{% get_media_prefix as MEDIA_PREFIX %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.product_name }} | StylrAI</title>
+    <link rel="stylesheet" href="{% static 'css/store.css' %}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="{% url 'catalog:product_list' %}" class="logo">STYLR<span>AI.</span></a>
+    <div class="nav-links">
+        <a href="{% url 'catalog:product_list' %}">Shop</a>
+        <a href="{% url 'catalog:cart_detail' %}">My Cart</a>
+    </div>
+</header>
+
+<main class="product-detail">
+    <div class="product-detail-image">
+        <img src="{{ MEDIA_PREFIX }}{{ product.image_path }}"
+             alt="{{ product.product_name }}">
+    </div>
+
+    <section class="product-detail-info">
+        <p>{{ product.category }} / {{ product.subcategory }}</p>
+        <h1>{{ product.product_name }}</h1>
+        <h2>₹{{ product.price }}</h2>
+
+        <p><strong>Gender:</strong> {{ product.gender }}</p>
+        <p><strong>Colour:</strong> {{ product.color|default:"Not specified" }}</p>
+        <p><strong>Article:</strong> {{ product.article_type }}</p>
+        <p><strong>Season:</strong> {{ product.season|default:"Not specified" }}</p>
+
+        <h3>Available Sizes</h3>
+        <div class="size-options">
+            {% for size in product.sizes %}
+                <span>{{ size }}</span>
+            {% empty %}
+                <span>Size information unavailable</span>
+            {% endfor %}
+        </div>
+
+        <p class="availability">Available</p>
+
+        <form method="POST"
+              action="{% url 'catalog:add_to_cart' product.product_id %}"
+              class="add-cart-form">
+
+            {% csrf_token %}
+
+            <label for="quantity">Quantity</label>
+            <input
+                type="number"
+                id="quantity"
+                name="quantity"
+                value="1"
+                min="1"
+                max="99"
+                required
+            >
+
+            <button type="submit" class="add-cart-button">
+                Add to Cart
+            </button>
+        </form>
+
+        <a href="{% url 'catalog:product_list' %}" class="back-link">
+            ← Back to Products
+        </a>
+    </section>
+</main>
+
+{% if related_products %}
+<section class="related-products">
+    <h2>You May Also Like</h2>
+
+    <div class="product-grid">
+        {% for item in related_products %}
+        <a href="{% url 'catalog:product_detail' item.product_id %}"
+           class="product-card">
+
+            <img src="{{ MEDIA_PREFIX }}{{ item.image_path }}"
+                 alt="{{ item.product_name }}">
+
+            <h3>{{ item.product_name }}</h3>
+            <p>₹{{ item.price }}</p>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+</body>
+</html>
