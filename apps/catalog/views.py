@@ -271,16 +271,25 @@ def checkout(request):
         "total": total,
     })
 
+
 @require_POST
 def stylist_chat_api(request):
 
     try:
         data = json.loads(request.body)
 
-        message = data.get("message", "").strip()
+        message = data.get("message", "")
         history = data.get("history", [])
+        state = data.get("conversation_state", {})
 
-        if not isinstance(message, str) or not message:
+        if not isinstance(message, str):
+            return JsonResponse({
+                "error": "Invalid message."
+            }, status=400)
+
+        message = message.strip()
+
+        if not message:
             return JsonResponse({
                 "error": "Please enter a message."
             }, status=400)
@@ -290,13 +299,14 @@ def stylist_chat_api(request):
                 "error": "Message is too long."
             }, status=400)
 
+        # Validate conversation history.
         if not isinstance(history, list):
             history = []
 
-        # Accept only valid conversation messages.
         clean_history = []
 
         for item in history[-10:]:
+
             if not isinstance(item, dict):
                 continue
 
@@ -314,14 +324,41 @@ def stylist_chat_api(request):
                 "content": content[:2000]
             })
 
+        # Validate conversation state.
+        if not isinstance(state, dict):
+            state = {}
+
+        allowed_fields = {
+            "intent",
+            "gender",
+            "category",
+            "colour",
+            "occasion",
+            "style",
+            "comfort",
+            "budget",
+            "complete_outfit",
+            "outer_layer",
+        }
+
+        clean_state = {
+            key: value
+            for key, value in state.items()
+            if key in allowed_fields
+        }
+
+        # Run the stylist service.
         result = StylistChatService().chat(
             message,
-            clean_history
+            clean_history,
+            clean_state
         )
 
+        # Prepare actual catalogue products.
         products = []
 
         for product in result["products"]:
+
             product["product_url"] = request.build_absolute_uri(
                 product["product_url"]
             )
@@ -334,17 +371,22 @@ def stylist_chat_api(request):
 
         return JsonResponse({
             "reply": result["reply"],
-            "products": products
+            "products": products,
+            "conversation_state": result["conversation_state"],
+            "needs_clarification": result["needs_clarification"],
         })
 
     except json.JSONDecodeError:
+
         return JsonResponse({
             "error": "Invalid request data."
         }, status=400)
 
     except Exception:
+
         return JsonResponse({
             "error": "The stylist is temporarily unavailable. Please try again."
         }, status=503)
+
 def stylist_chat_page(request):
     return render(request, "stylist/chat.html")

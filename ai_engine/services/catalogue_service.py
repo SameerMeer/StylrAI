@@ -17,7 +17,7 @@ STOP_WORDS = {
     "above", "over", "between", "less",
     "than", "more", "maximum", "minimum",
     "upto", "up", "to", "actually", "instead",
-    "those","keep", "budget"
+    "those", "keep", "budget"
 }
 
 
@@ -40,6 +40,13 @@ COLOURS = {
     "black", "white", "blue", "red", "green",
     "brown", "grey", "gray", "pink", "yellow",
     "beige", "navy", "purple", "orange"
+}
+
+
+SHOE_TYPE_MAP = {
+    "casual": "Casual Shoes",
+    "formal": "Formal Shoes",
+    "sports": "Sports Shoes",
 }
 
 
@@ -142,6 +149,16 @@ def search_products(query, limit=6):
         if word in COLOURS
     ]
 
+    # Detect shoe type.
+    requested_shoe_type = next(
+        (
+            SHOE_TYPE_MAP[word]
+            for word in words
+            if word in SHOE_TYPE_MAP
+        ),
+        None
+    )
+
     # Remove gender and colour from general keywords.
     search_words = [
         word
@@ -175,6 +192,12 @@ def search_products(query, limit=6):
     elif "tshirts" in words:
         queryset = queryset.filter(
             article_type__iexact="Tshirts"
+        )
+
+    # Distinguish casual, formal and sports shoes.
+    if "shoes" in words and requested_shoe_type:
+        queryset = queryset.filter(
+            article_type__iexact=requested_shoe_type
         )
 
     # Budget filter.

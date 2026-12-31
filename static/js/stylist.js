@@ -10,11 +10,13 @@ const API_URL = STYLIST_API_URL;
 
 // Conversation exists only in browser memory.
 let conversationHistory = [];
+let conversationState = {};
 let isSending = false;
 
 
 // CREATE ELEMENT
 function createElement(tag, className, text = "") {
+
     const element = document.createElement(tag);
 
     if (className) {
@@ -46,6 +48,7 @@ function displayMessage(role, content) {
     );
 
     if (role === "assistant") {
+
         const avatar = createElement(
             "div",
             "message-avatar",
@@ -61,6 +64,7 @@ function displayMessage(role, content) {
     );
 
     if (role === "assistant") {
+
         const sender = createElement(
             "p",
             "message-sender",
@@ -72,12 +76,20 @@ function displayMessage(role, content) {
 
     const bubble = createElement(
         "div",
-        "message-bubble",
-        
+        "message-bubble"
     );
-    bubble.innerHTML=DOMPurify.sanitize(
-        marked.parse(content)
-    )
+
+    if (role === "assistant") {
+
+        bubble.innerHTML = DOMPurify.sanitize(
+            marked.parse(content)
+        );
+
+    } else {
+
+        bubble.textContent = content;
+
+    }
 
     messageContent.appendChild(bubble);
     message.appendChild(messageContent);
@@ -200,6 +212,8 @@ async function sendMessage(message) {
 
     displayMessage("user", message);
 
+    const previousHistory = conversationHistory.slice(-10);
+
     conversationHistory.push({
         role: "user",
         content: message
@@ -224,7 +238,8 @@ async function sendMessage(message) {
 
             body: JSON.stringify({
                 message: message,
-                history: conversationHistory.slice(-10, -1)
+                history: previousHistory,
+                conversation_state: conversationState
             })
 
         });
@@ -234,9 +249,21 @@ async function sendMessage(message) {
         removeTypingIndicator();
 
         if (!response.ok) {
+
+            // Remove the failed user message from history.
+            conversationHistory.pop();
+
             throw new Error(
                 data.error || "Unable to get a response."
             );
+        }
+
+        // Update structured conversation state.
+        if (
+            data.conversation_state &&
+            typeof data.conversation_state === "object"
+        ) {
+            conversationState = data.conversation_state;
         }
 
         const assistantContent = displayMessage(
@@ -272,6 +299,7 @@ async function sendMessage(message) {
         messageInput.disabled = false;
 
         messageInput.focus();
+
         scrollToBottom();
     }
 }
@@ -321,6 +349,7 @@ clearChatButton.addEventListener("click", function() {
     }
 
     conversationHistory = [];
+    conversationState = {};
 
     chatMessages.innerHTML = `
         <div class="message assistant-message">
@@ -358,6 +387,7 @@ messageInput.addEventListener("keydown", function(event) {
         !event.isComposing
     ) {
         event.preventDefault();
+
         chatForm.requestSubmit();
     }
 
