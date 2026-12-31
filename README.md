@@ -1,31 +1,36 @@
 # StylrAI — AI-Powered Fashion Store
 
-StylrAI is a Django-based fashion e-commerce demo featuring an AI-powered personal fashion stylist. Users can explore a fashion catalogue, discover products, manage a shopping cart, and receive conversational fashion advice through an AI chatbot.
+StylrAI is a Django-based fashion e-commerce demonstration platform featuring an AI-powered personal fashion stylist. It combines a fashion product catalogue, shopping cart, product discovery and conversational AI to provide a personalised fashion browsing experience.
 
-## Features
+The platform allows users to explore fashion products, manage a session-based shopping cart, and interact with an AI stylist for outfit suggestions, occasion-based styling and product discovery.
+
+## Key Features
 
 ### Fashion Store
 - Browse a catalogue of 44,441 fashion products.
-- Search and filter products.
-- Sort and paginate product listings.
-- View individual product details.
-- Explore related products.
-- View product images and demo prices.
+- Search products by keywords.
+- Filter products and sort catalogue results.
+- Paginated product listings.
+- Individual product detail pages.
+- Related product discovery.
+- Product images and demonstration prices.
 
 ### Shopping Cart and Checkout
 - Session-based shopping cart.
-- Add, update, and remove products.
+- Add, update and remove products.
 - Demo Cash on Delivery checkout.
 - Delivery address collection.
 - No persistent customer order history.
 
 ### AI Fashion Stylist
-- Conversational fashion assistance.
-- Outfit and occasion styling advice.
-- Colour combination suggestions.
-- Product discovery using natural-language queries.
-- Catalogue filtering by gender, colour, product type, and budget.
+- Conversational AI-powered fashion assistance.
+- Complete outfit suggestions.
+- Occasion-based styling advice.
+- Colour combination guidance.
+- Natural-language product discovery.
+- Product filtering by gender, colour, category, shoe type and budget.
 - Context-aware follow-up conversations.
+- Shopping and styling intent switching.
 - Actual catalogue products displayed separately from AI-generated advice.
 
 ## Technology Stack
@@ -39,26 +44,54 @@ StylrAI is a Django-based fashion e-commerce demo featuring an AI-powered person
 | AI model | openai/gpt-oss-20b |
 | Database driver | Psycopg |
 | Environment configuration | python-dotenv |
-| Product data processing | Python, CSV |
+| Product data processing | Python, Pandas, CSV |
 
-## Project Structure
+## Project Architecture
 
 ```text
 StylrAI/
+│
 ├── ai_engine/
 │   ├── prompts/
+│   │   └── stylist_prompt.py
+│   │
 │   ├── services/
+│   │   ├── groq_client.py
+│   │   ├── chat_service.py
+│   │   ├── catalogue_service.py
+│   │   └── intent_service.py
+│   │
 │   └── utils/
+│
 ├── apps/
 │   └── catalog/
+│       ├── management/
+│       ├── migrations/
+│       ├── models.py
+│       ├── views.py
+│       ├── urls.py
+│       └── tests.py
+│
 ├── config/
+│   ├── settings.py
+│   ├── urls.py
+│   ├── asgi.py
+│   └── wsgi.py
+│
 ├── documentation/
 │   └── DATASET_DOCUMENTATION.md
+│
 ├── scripts/
 │   └── prepare_dataset.py
+│
 ├── static/
+│   ├── css/
+│   └── js/
+│
 ├── templates/
-├── media/
+│   ├── catalog/
+│   └── stylist/
+│
 ├── .env
 ├── .gitignore
 ├── manage.py
@@ -67,60 +100,90 @@ StylrAI/
 
 ## AI Stylist Architecture
 
-The AI Stylist uses a backend-controlled catalogue retrieval approach.
+The AI Stylist combines conversational language generation with backend-controlled catalogue retrieval.
 
-1. The user sends a fashion-related message.
-2. Django receives the message and conversation history.
-3. The catalogue service extracts relevant search criteria.
-4. PostgreSQL retrieves matching products.
-5. The catalogue summary is supplied to the Groq-powered language model.
-6. The AI generates fashion advice.
-7. Django returns the response and actual matching product data.
-8. The frontend displays the response and product cards.
+### Conversation Workflow
 
-Product names, prices, images, and links are retrieved from the database rather than invented by the language model.
+1. The user submits a fashion-related message.
+2. Django receives the message, conversation history and current preferences.
+3. The intent service identifies the user's intent and extracts relevant preferences.
+4. The chat service determines whether catalogue searching is required.
+5. The catalogue service applies database filters and keyword-based relevance ranking.
+6. PostgreSQL returns matching product information.
+7. The Groq-powered language model generates a contextual fashion response.
+8. Django returns the AI response, conversation state and actual catalogue products.
+9. The frontend displays the response and corresponding product cards.
+
+### Product Data Accuracy
+
+StylrAI separates AI-generated fashion advice from verified catalogue information.
+
+- Product names come from PostgreSQL.
+- Product prices come from PostgreSQL.
+- Product images use actual catalogue image paths.
+- Product links are generated by Django.
+- Product filtering is performed by the backend.
+- The language model does not independently invent product listings.
+
+The current catalogue retrieval implementation uses structured database filters, keyword matching and weighted relevance ranking. It does not use vector embeddings or semantic vector search.
 
 ## Dataset
 
-**Source:** [Myntra Fashion Product Images Small](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small)
+**Dataset:** [Myntra Fashion Product Images Small — Kaggle](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small)
 
-- Original metadata records: 44,446
-- Successfully processed products: 44,441
-- Rejected records: 5
-- Duplicate product IDs: 0 in the audited source dataset.
+Dataset processing summary:
 
-Product prices are synthetic demo values between ₹299 and ₹2,999. Sizes and availability are also demonstration settings, not actual inventory information.
+| Description | Records |
+|---|---:|
+| Original metadata records | 44,446 |
+| Successfully processed products | 44,441 |
+| Rejected records | 5 |
+| Duplicate product IDs in audited source | 0 |
 
-See `documentation/DATASET_DOCUMENTATION.md` for processing details.
+### Dataset Notes
 
-## Local Setup
+- Product prices are synthetic demonstration values between ₹299 and ₹2,999.
+- Product availability is a catalogue listing setting, not live inventory.
+- Product sizes are demonstration data.
+- The dataset is used for learning and demonstration purposes.
 
-### 1. Clone the repository
+Refer to `documentation/DATASET_DOCUMENTATION.md` for additional processing details.
+
+## Installation and Setup
+
+### Prerequisites
+
+- Python 3.13
+- PostgreSQL
+- Git
+- A Groq API key
+
+### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/SameerMeer/StylrAI.git
 cd StylrAI
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it on Windows:
+Activate it on Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
+### 4. Configure Environment Variables
 
 Create a `.env` file in the project root:
 
@@ -129,58 +192,68 @@ GROQ_API_KEY=your_groq_api_key
 GROQ_MODEL=openai/gpt-oss-20b
 ```
 
-Configure your PostgreSQL database connection in Django settings using your local database credentials.
+Never commit your `.env` file or expose your API key.
 
-Never commit your `.env` file or API key.
+### 5. Configure PostgreSQL
 
-### 5. Prepare the database
+Create a PostgreSQL database and configure the database connection in Django settings.
 
-Create a PostgreSQL database and run:
+Apply database migrations:
 
 ```bash
 python manage.py migrate
 ```
 
-Prepare and import the product dataset using the project's dataset preparation and database import workflow.
+Prepare and import the product dataset using the project's dataset preparation and import workflow.
 
-### 6. Start the development server
+Ensure the product images are available in the configured media directory.
+
+### 6. Start the Development Server
 
 ```bash
 python manage.py runserver
 ```
 
-Open:
+Open the application:
 
-```text
+**Storefront**
+
 http://127.0.0.1:8000/
-```
 
-AI Stylist:
+**AI Fashion Stylist**
 
-```text
 http://127.0.0.1:8000/stylist/
-```
 
 ## Important Notes
 
-- This is a learning and demonstration project.
-- Product prices are randomly generated demonstration values.
-- Catalogue availability does not represent live stock inventory.
-- Checkout is a demonstration flow, not a production payment system.
-- Customer order history is not stored.
+- StylrAI is a learning and demonstration project.
+- Product prices are synthetic demonstration values.
+- Catalogue availability does not represent actual stock inventory.
+- Checkout is a demonstration flow and does not process real payments.
+- Customer order history is not persistently stored.
 - The AI Stylist requires a valid Groq API key.
+- The application is intended for local development and demonstration, not production commerce.
 
-## Future Scope
+## Future Improvements
 
 - Improve conversational product discovery.
-- Improve styling responses and follow-up handling.
-- Enhance storefront usability and accessibility.
-- Prepare the application for production deployment.
+- Expand automated testing coverage.
+- Improve accessibility and responsive storefront design.
+- Enhance error handling and production readiness.
+- Explore production deployment.
 
 ## Author
 
 **Sameer Meer**
 
-Computer Science and Engineering Graduate
+B.Tech — Computer Science and Engineering
 
 Hyderabad, Telangana, India
+
+**GitHub:** https://github.com/SameerMeer
+
+**Repository:** https://github.com/SameerMeer/StylrAI
+
+---
+
+*Built as a practical project combining Django web development, PostgreSQL database management and conversational AI integration.*
